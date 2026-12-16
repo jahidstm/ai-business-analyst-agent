@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Raw Data & Local Databases
+data/raw/
+data/*.csv
+data/*.xlsx
+data/*.zip
+data/*.parquet
+data/*.duckdb
+data/*.duckdb.wal
+*.sqlite
+*.db
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
