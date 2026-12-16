@@ -1,0 +1,206 @@
+dataset:
+  name: UCI Online Retail II (Cleaned Star-Schema Warehouse)
+  source: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+  license: CC BY 4.0
+  currency: GBP
+  date_range:
+    start: "2009-12-01"
+    end: "2011-12-09"
+    reference_date_for_rfm: "2011-12-10"
+  caveats:
+    - "December 2011 contains only 9 days (2011-12-01 to 2011-12-09) and is marked is_partial_month = true."
+    - "December 2009 buyers (is_dec2009_existing = true) may have purchased before data collection began; exclude them from first-time cohort retention claims."
+    - "13.1% of gross sales revenue (226,882 lines) has no buyer_id (no_buyer = true). Include in total revenue queries; exclude from buyer/RFM/cohort queries."
+    - "Cancellations are stored separately in fact_cancellations and are NOT netted out of fact_sales."
+    - "Money values represent gross revenue (quantity * unit_price in GBP), NOT profit or margin."
+
+tables:
+  fact_sales:
+    grain: One merchandise sale line item (excludes Dec 1-9, 2010 duplicate overlap, service codes, zero-price lines, and cancellations).
+    row_count: 1015088
+    columns:
+      line_id: {type: BIGINT, description: "Surrogate primary key for sale line"}
+      invoice: {type: TEXT, description: "Invoice identifier"}
+      line_time: {type: TIMESTAMP, description: "Invoice timestamp"}
+      order_date: {type: DATE, description: "Calendar date of invoice"}
+      order_month: {type: TEXT, description: "YYYY-MM month string"}
+      stock_code: {type: TEXT, description: "Product SKU code"}
+      description: {type: TEXT, description: "Product description (nullable)"}
+      quantity: {type: BIGINT, description: "Units sold (> 0)"}
+      unit_price: {type: DOUBLE, description: "Unit price in GBP (> 0)"}
+      revenue: {type: DOUBLE, description: "Line gross revenue in GBP (quantity * unit_price)"}
+      buyer_id: {type: BIGINT, description: "5-digit Customer ID (NULL when no_buyer is true)"}
+      country: {type: TEXT, description: "Country recorded on invoice"}
+      no_buyer: {type: BOOLEAN, description: "True when buyer_id is NULL"}
+      repeat_line: {type: BOOLEAN, description: "True when an identical line appears earlier in the same invoice"}
+      is_partial_month: {type: BOOLEAN, description: "True for 2011-12 (only 9 days of data)"}
+
+  fact_cancellations:
+    grain: One cancelled merchandise line item (invoice starts with 'C', price > 0, non-service SKU).
+    row_count: 17974
+    columns:
+      line_id: {type: BIGINT, description: "Surrogate primary key for cancellation line"}
+      invoice: {type: TEXT, description: "Cancellation invoice identifier starting with C"}
+      line_time: {type: TIMESTAMP, description: "Cancellation timestamp"}
+      order_date: {type: DATE, description: "Calendar date of cancellation"}
+      order_month: {type: TEXT, description: "YYYY-MM month string"}
+      stock_code: {type: TEXT, description: "Product SKU code"}
+      description: {type: TEXT, description: "Product description (nullable)"}
+      quantity: {type: BIGINT, description: "Cancelled units (< 0)"}
+      unit_price: {type: DOUBLE, description: "Unit price in GBP (> 0)"}
+      cancelled_value: {type: DOUBLE, description: "Positive GBP magnitude of cancelled merchandise (-quantity * unit_price)"}
+      buyer_id: {type: BIGINT, description: "5-digit Customer ID (nullable)"}
+      country: {type: TEXT, description: "Country recorded on cancellation invoice"}
+      no_buyer: {type: BOOLEAN, description: "True when buyer_id is NULL"}
+      is_same_day_reversal: {type: BOOLEAN, description: "True when matching an earlier same-day sale by the same buyer, stock_code, and exact quantity"}
+      is_partial_month: {type: BOOLEAN, description: "True for 2011-12"}
+
+  dim_customers:
+    grain: One identified buyer with at least one merchandise sale line.
+    row_count: 5852
+    columns:
+      buyer_id: {type: BIGINT, description: "Unique 5-digit buyer identifier"}
+      country: {type: TEXT, description: "Country of the buyer's first recorded order"}
+      first_order_time: {type: TIMESTAMP, description: "Timestamp of first sale invoice"}
+      first_order_date: {type: DATE, description: "Calendar date of first sale invoice"}
+      first_order_month: {type: TEXT, description: "YYYY-MM cohort month of first sale"}
+      last_order_time: {type: TIMESTAMP, description: "Timestamp of latest sale invoice"}
+      last_order_date: {type: DATE, description: "Calendar date of latest sale invoice"}
+      total_orders: {type: BIGINT, description: "Count of distinct sale invoices for this buyer"}
+      total_revenue: {type: DOUBLE, description: "Total gross sale revenue in GBP across all orders"}
+      first_order_value: {type: DOUBLE, description: "Gross revenue in GBP of the buyer's first order"}
+      is_dec2009_existing: {type: BOOLEAN, description: "True when first_order_month = '2009-12' (left-censored history)"}
+      eligible_90d_cohort: {type: BOOLEAN, description: "True for 2010-01 through 2011-08 cohorts that have >=90 days of observation"}
+      days_to_second_order: {type: DOUBLE, description: "Calendar days from first_order_date to first order on a strictly later date (NULL if none)"}
+      returned_within_90d: {type: BOOLEAN, description: "True when buyer placed a subsequent order on a later date within 90 days"}
+
+  dim_products:
+    grain: One distinct stock_code appearing in sales or cancellations.
+    columns:
+      stock_code: {type: TEXT, description: "Product SKU code"}
+      description: {type: TEXT, description: "Most frequent non-null product description"}
+      median_unit_price: {type: DOUBLE, description: "Median unit price in GBP"}
+      total_units_sold: {type: BIGINT, description: "Total units sold across fact_sales"}
+      total_sales_revenue: {type: DOUBLE, description: "Gross sales revenue in GBP"}
+      total_cancelled_value: {type: DOUBLE, description: "Cancelled merchandise value in GBP"}
+
+views:
+  v_monthly_revenue:
+    grain: One row per calendar month (YYYY-MM).
+    columns:
+      - order_month
+      - is_partial_month
+      - gross_sales_revenue
+      - identified_buyer_revenue
+      - anonymous_revenue
+      - sale_orders
+      - all_sale_invoices
+      - active_buyers
+      - new_buyers
+      - returning_buyers
+      - cancelled_value
+      - cancellation_rate_pct
+    usage: "Use for monthly revenue trends, order volume, active/new/returning buyers, and monthly cancellation rate."
+
+  v_cohort_90d_retention:
+    grain: One row per first_order_month cohort.
+    columns:
+      - cohort_month
+      - is_dec2009_existing
+      - eligible_90d_cohort
+      - cohort_buyers
+      - returned_90d_buyers
+      - return_rate_90d_pct
+      - avg_first_order_value
+    usage: "Filter WHERE eligible_90d_cohort = TRUE when comparing 90-day cohort return rates across months."
+
+  v_buyer_rfm:
+    grain: One row per identified buyer (5,852 rows) scored at 2011-12-10 using PERCENT_RANK on recency and frequency.
+    columns:
+      - buyer_id
+      - country
+      - first_order_month
+      - last_order_date
+      - recency_days
+      - total_orders
+      - total_revenue
+      - is_dec2009_existing
+      - r_score
+      - f_score
+      - segment
+    usage: "Use for buyer-level RFM filtering, top At risk customers, or country-level segment cuts."
+
+  v_rfm_segments:
+    grain: One row per RFM segment (Champions, Loyal, New or promising, Cooling, At risk, Lost).
+    columns:
+      - segment
+      - buyers
+      - buyer_share_pct
+      - total_revenue
+      - revenue_share_pct
+      - avg_revenue_per_buyer
+      - median_recency_days
+      - median_orders
+    usage: "Preferred view for segment-level buyer share, revenue share, and median recency/orders."
+
+  v_cancellations_monthly:
+    grain: One row per calendar month (YYYY-MM).
+    columns:
+      - order_month
+      - is_partial_month
+      - cancel_lines
+      - cancel_invoices
+      - cancelled_value
+      - same_day_reversal_lines
+      - same_day_reversal_value
+      - same_day_reversal_share_pct
+    usage: "Use for monthly cancellation totals and same-day reversal share."
+
+canonical_kpis:
+  gross_sales_revenue:
+    formula: "SUM(revenue) from fact_sales"
+    preferred_view: v_monthly_revenue
+    sql: "SELECT ROUND(CAST(SUM(revenue) AS NUMERIC), 2) AS gross_sales_revenue FROM fact_sales;"
+  cohort_90d_return_rate:
+    formula: "100.0 * SUM(returned_90d_buyers) / SUM(cohort_buyers) across eligible_90d_cohort = TRUE"
+    preferred_view: v_cohort_90d_retention
+    sql: "SELECT ROUND(CAST(100.0 * SUM(returned_90d_buyers) / SUM(cohort_buyers) AS NUMERIC), 2) AS return_rate_90d_pct FROM v_cohort_90d_retention WHERE eligible_90d_cohort;"
+  rfm_segment_summary:
+    formula: "Share of buyers and buyer revenue by RFM segment at 2011-12-10"
+    preferred_view: v_rfm_segments
+    sql: "SELECT segment, buyers, buyer_share_pct, total_revenue, revenue_share_pct FROM v_rfm_segments ORDER BY total_revenue DESC;"
+  cancellation_rate:
+    formula: "100.0 * SUM(cancelled_value) / SUM(gross_sales_revenue)"
+    preferred_view: v_monthly_revenue
+    sql: "SELECT order_month, gross_sales_revenue, cancelled_value, cancellation_rate_pct FROM v_monthly_revenue ORDER BY order_month;"
+  same_day_reversal_share:
+    formula: "100.0 * SUM(same_day_reversal_value) / SUM(cancelled_value)"
+    preferred_view: v_cancellations_monthly
+    sql: "SELECT ROUND(CAST(100.0 * SUM(same_day_reversal_value) / SUM(cancelled_value) AS NUMERIC), 2) AS same_day_reversal_pct FROM v_cancellations_monthly;"
+
+out_of_scope:
+  unavailable_concepts:
+    - "Cost of goods sold (COGS), unit cost, profit, gross margin, net margin, EBITDA"
+    - "Customer names, emails, phone numbers, street addresses, or any PII"
+    - "Support tickets, customer complaints, refund reasons, or churn survey reasons"
+    - "Shipping carrier, delivery lead time, fulfillment cost, or warehouse stock levels"
+    - "Marketing spend, acquisition channel, CAC, ROAS, or campaign attribution"
+  refusal_policy: "Politely refuse without generating SQL or fabricating estimates, and state clearly what the warehouse contains instead (gross revenue, units, orders, cancellations, country, and anonymized 5-digit buyer_id)."
+
+bilingual_glossary:
+  - term: "রেভিনিউ / বিক্রয় / বিক্রি / revenue / sales"
+    maps_to: "fact_sales.revenue or v_monthly_revenue.gross_sales_revenue (GBP)"
+  - term: "ক্যান্সেল / রিটার্ন / বাতিল / cancellation / reversal"
+    maps_to: "fact_cancellations.cancelled_value or v_cancellations_monthly"
+  - term: "কাস্টমার / বায়ার / ক্রেতা / buyer / customer"
+    maps_to: "dim_customers.buyer_id (exclude no_buyer rows for buyer analysis)"
+  - term: "সেগমেন্ট / চ্যাম্পিয়ন / অ্যাট রিস্ক / RFM / segment"
+    maps_to: "v_rfm_segments or v_buyer_rfm"
+  - term: "রিটেনশন / ফিরে আসা / ৯০ দিন / retention / cohort"
+    maps_to: "v_cohort_90d_retention (filter eligible_90d_cohort = TRUE)"
+  - term: "দেশ / কান্ট্রি / country / UK"
+    maps_to: "fact_sales.country or dim_customers.country"
+  - term: "লাভ / প্রফিট / মার্জিন / খরচ / profit / margin / cost"
+    maps_to: "OUT_OF_SCOPE (no cost or profit data in warehouse)"
+  - term: "ফোন / ইমেইল / ঠিকানা / নাম / email / phone / address"
+    maps_to: "OUT_OF_SCOPE (no PII in warehouse)"

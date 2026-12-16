@@ -126,16 +126,16 @@ ai-business-analyst-agent/
 ### Phase 0: Workspace, Repo & Environment Setup
 - [x] **0.1** *(Manual — User)* Create public GitHub repository `ai-business-analyst-agent` under `jahidstm` (empty, no README/license/.gitignore) and confirm creation.
 - [x] **0.2** *(Agent)* Initialize git repo, verify `user.name` (`Jahid Hasan`) and `user.email` (`jahidhasanstm@gmail.com`), add `origin`, scaffold `.gitignore`, `.env.example`, `requirements.txt`, and create Python 3.13 `.venv`.
-- [ ] **0.3** *(Manual — User)* Create a free **Gemini API key** (Google AI Studio) or **GitHub Models PAT** (GitHub Student Developer Pack) and save it in local `.env` (never committed).
+- [x] **0.3** *(Manual — User)* Create a free **Gemini API key** (Google AI Studio) or **GitHub Models PAT** (GitHub Student Developer Pack) and save it in local `.env` (never committed).
 - [ ] **0.4** *(Manual — User, optional until Phase 5)* Install **Docker Desktop** on Windows (required for local PostgreSQL, `n8n`, and `Metabase`; Phases 1–4 can also run immediately via the DuckDB mirror).
 - [x] **0.5** *(Agent)* Commit Phase 0 scaffold (`main` branch, sole author Jahid Hasan) and push to `origin main`.
 
 ### Phase 1: Data Warehouse, KPI Views & Semantic Layer
-- [ ] **1.1** *(Agent)* Write `db/download_and_clean.py` to fetch UCI Online Retail II, drop 22,523 overlap rows, classify sales/cancellations/service/zero-price lines, and document cleaning rules in `decision_log.md`.
-- [ ] **1.2** *(Agent)* Build `db/load_warehouse.py`, `db/init_readonly.sql`, and `db/kpi_views.sql` supporting both **PostgreSQL** (`analyst_readonly` + 5s timeout) and **DuckDB** (read-only mirror).
-- [ ] **1.3** *(Agent)* Cross-check warehouse totals against pandas (clean sales revenue, 40.7% 90-day return rate, 68.1% Champions revenue share, 47.3% same-day reversals) and log verification in `decision_log.md`.
-- [ ] **1.4** *(Agent)* Author `db/semantic_layer.yaml` with table/column definitions, KPI SQL logic, and explicit out-of-scope boundaries (no cost/margin, no PII).
-- [ ] **1.5** *(Agent)* Run `ruff` & verification checks, commit Phase 1, merge cleanly into `main`, and push.
+- [x] **1.1** *(Agent)* Write `db/download_and_clean.py` to fetch UCI Online Retail II, drop 22,523 overlap rows, classify sales/cancellations/service/zero-price lines, and document cleaning rules in `decision_log.md`.
+- [x] **1.2** *(Agent)* Build `db/load_warehouse.py`, `db/init_readonly.sql`, and `db/kpi_views.sql` supporting both **PostgreSQL** (`analyst_readonly` + 5s timeout) and **DuckDB** (read-only mirror).
+- [x] **1.3** *(Agent)* Cross-check warehouse totals against pandas (clean sales revenue, 40.7% 90-day return rate, 68.1% Champions revenue share, 47.3% same-day reversals) and log verification in `decision_log.md`.
+- [x] **1.4** *(Agent)* Author `db/semantic_layer.yaml` with table/column definitions, KPI SQL logic, and explicit out-of-scope boundaries (no cost/margin, no PII).
+- [x] **1.5** *(Agent)* Run `ruff` & verification checks, commit Phase 1, merge cleanly into `main`, and push.
 
 ### Phase 2: SQL Guardrails & Security Testing
 - [ ] **2.1** *(Agent)* Implement `agent/guardrails.py` using `sqlglot`: single-statement `SELECT`/`WITH` validation, DDL/DML/system-schema blocklist, and automatic `LIMIT 200` enforcement.
