@@ -140,8 +140,8 @@ ai-business-analyst-agent/
 ### Phase 2: SQL Guardrails & Security Testing
 - [x] **2.1** *(Agent)* Implement `agent/guardrails.py` using `sqlglot`: single-statement `SELECT`/`WITH` validation, DDL/DML/system-schema blocklist, and automatic `LIMIT 200` enforcement.
 - [x] **2.2** *(Agent)* Implement `agent/db_client.py` with read-only execution, timeout protection, and structured error capture for agent self-correction.
-- [ ] **2.3** *(Agent)* Write `tests/test_guardrails.py` (15+ unit tests covering SQL injection, stacked queries, `DROP`/`UPDATE`/`COPY`, CTE reads, and auto-limit) and `tests/test_semantic.py`; pass `pytest` + `ruff`.
-- [ ] **2.4** *(Agent)* Commit Phase 2, merge cleanly into `main`, and push.
+- [x] **2.3** *(Agent)* Write `tests/test_guardrails.py` (15+ unit tests covering SQL injection, stacked queries, `DROP`/`UPDATE`/`COPY`, CTE reads, and auto-limit) and `tests/test_semantic.py`; pass `pytest` + `ruff`.
+- [x] **2.4** *(Agent)* Commit Phase 2, merge cleanly into `main`, and push.
 
 ### Phase 3: Tool-Calling AI Analyst Agent & FastAPI Backend
 - [ ] **3.1** *(Agent)* Implement `agent/config.py` and `agent/prompts.py` supporting English and Bangla/Banglish queries with grounded response rules.
