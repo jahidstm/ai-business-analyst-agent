@@ -1,5 +1,6 @@
 """AI Business Analyst Agent package."""
 
+from agent.charts import build_chart, build_chart_json
 from agent.config import Settings, build_chat_model, get_settings, load_semantic_layer
 from agent.db_client import QueryResult, WarehouseClient
 from agent.graph import AnalystAgent, AnalystResponse
@@ -19,6 +20,8 @@ __all__ = [
     "SQLGuardrailError",
     "Settings",
     "WarehouseClient",
+    "build_chart",
+    "build_chart_json",
     "build_chat_model",
     "get_settings",
     "load_semantic_layer",

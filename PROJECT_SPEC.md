@@ -146,9 +146,9 @@ ai-business-analyst-agent/
 ### Phase 3: Tool-Calling AI Analyst Agent & FastAPI Backend
 - [x] **3.1** *(Agent)* Implement `agent/config.py` and `agent/prompts.py` supporting English and Bangla/Banglish queries with grounded response rules.
 - [x] **3.2** *(Agent)* Build `agent/graph.py` (`LangGraph` / `PydanticAI` loop): Scope & Refusal Router → Semantic Context Builder → Structured SQL Generator → Guardrail & Executor (max 2 retries) → Grounded Insight Synthesizer.
-- [ ] **3.3** *(Agent)* Implement `agent/charts.py` to generate clean Plotly visualizations directly from returned query rows.
-- [ ] **3.4** *(Agent)* Build `api/main.py` (`FastAPI`: `/health`, `/ask`, `/digest/weekly`) and API tests in `tests/test_api.py`.
-- [ ] **3.5** *(Agent)* Smoke-test English, Bangla/Banglish, and unanswerable ("profit margin?") queries end-to-end, commit Phase 3, merge cleanly into `main`, and push.
+- [x] **3.3** *(Agent)* Implement `agent/charts.py` to generate clean Plotly visualizations directly from returned query rows.
+- [x] **3.4** *(Agent)* Build `api/main.py` (`FastAPI`: `/health`, `/ask`, `/digest/weekly`) and API tests in `tests/test_api.py`.
+- [x] **3.5** *(Agent)* Smoke-test English, Bangla/Banglish, and unanswerable ("profit margin?") queries end-to-end, commit Phase 3, merge cleanly into `main`, and push.
 
 ### Phase 4: 50-Question Golden Evaluation Suite & Ablation Study
 - [ ] **4.1** *(Agent)* Create `evals/golden_set.jsonl` with 50 curated questions (15 Easy, 15 Medium, 10 Hard incl. Bangla/Banglish & cohort/RFM, 10 Unanswerable/Adversarial) and verified ground-truth SQL.
