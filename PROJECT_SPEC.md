@@ -151,8 +151,8 @@ ai-business-analyst-agent/
 - [x] **3.5** *(Agent)* Smoke-test English, Bangla/Banglish, and unanswerable ("profit margin?") queries end-to-end, commit Phase 3, merge cleanly into `main`, and push.
 
 ### Phase 4: 50-Question Golden Evaluation Suite & Ablation Study
-- [ ] **4.1** *(Agent)* Create `evals/golden_set.jsonl` with 50 curated questions (15 Easy, 15 Medium, 10 Hard incl. Bangla/Banglish & cohort/RFM, 10 Unanswerable/Adversarial) and verified ground-truth SQL.
-- [ ] **4.2** *(Agent)* Write `evals/run_eval.py` to benchmark Baseline A (Raw DDL), Baseline B (Semantic Layer), and Full Agent (Semantic + Guardrails + 2-Retry Loop) across Execution Success, Exact Match, Refusal Accuracy, Retries, Latency, and Cost.
+- [x] **4.1** *(Agent)* Create `evals/golden_set.jsonl` with 50 curated questions (15 Easy, 15 Medium, 10 Hard incl. Bangla/Banglish & cohort/RFM, 10 Unanswerable/Adversarial) and verified ground-truth SQL.
+- [x] **4.2** *(Agent)* Write `evals/run_eval.py` to benchmark Baseline A (Raw DDL), Baseline B (Semantic Layer), and Full Agent (Semantic + Guardrails + 2-Retry Loop) across Execution Success, Exact Match, Refusal Accuracy, Retries, Latency, and Cost.
 - [ ] **4.3** *(Agent)* Execute the evaluation suite, inspect failure cases honestly, and publish benchmark tables & error analysis in `evals/results.md` and `decision_log.md`.
 - [ ] **4.4** *(Agent)* Commit Phase 4, merge cleanly into `main`, and push.
 

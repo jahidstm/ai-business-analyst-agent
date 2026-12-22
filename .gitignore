@@ -17,6 +17,7 @@ venv/
 # Raw Data & Local Databases
 data/raw/
 data/processed/
+evals/raw_runs/
 data/*.csv
 data/*.xlsx
 data/*.zip
