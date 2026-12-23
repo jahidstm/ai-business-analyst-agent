@@ -153,8 +153,8 @@ ai-business-analyst-agent/
 ### Phase 4: 50-Question Golden Evaluation Suite & Ablation Study
 - [x] **4.1** *(Agent)* Create `evals/golden_set.jsonl` with 50 curated questions (15 Easy, 15 Medium, 10 Hard incl. Bangla/Banglish & cohort/RFM, 10 Unanswerable/Adversarial) and verified ground-truth SQL.
 - [x] **4.2** *(Agent)* Write `evals/run_eval.py` to benchmark Baseline A (Raw DDL), Baseline B (Semantic Layer), and Full Agent (Semantic + Guardrails + 2-Retry Loop) across Execution Success, Exact Match, Refusal Accuracy, Retries, Latency, and Cost.
-- [ ] **4.3** *(Agent)* Execute the evaluation suite, inspect failure cases honestly, and publish benchmark tables & error analysis in `evals/results.md` and `decision_log.md`.
-- [ ] **4.4** *(Agent)* Commit Phase 4, merge cleanly into `main`, and push.
+- [x] **4.3** *(Agent)* Execute the evaluation suite, inspect failure cases honestly, and publish benchmark tables & error analysis in `evals/results.md` and `decision_log.md`.
+- [x] **4.4** *(Agent)* Commit Phase 4, merge cleanly into `main`, and push.
 
 ### Phase 5: Streamlit UI, Docker Stack, n8n Automation & Metabase
 - [ ] **5.1** *(Agent)* Build `app/Home.py` (Streamlit multi-page app: interactive EN/BN chat, SQL expander, data table preview, Plotly chart, caveats notice, and Evaluation Benchmark tab).
