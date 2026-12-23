@@ -67,3 +67,34 @@ aggregates against pandas:
   against an earlier same-day sale line by the same buyer, stock code, and exact quantity identifies
   1,253 same-day reversal lines totaling GBP 340,665.33 (**47.3%** of cancelled value).
 
+---
+
+## Phase 4 Evaluation & Ablation Findings (`evals/results.md`)
+
+I benchmarked three configurations of the agent on 50 curated questions (`evals/golden_set.jsonl`:
+15 Easy, 15 Medium, 10 Hard including Bangla/Banglish and cohort/RFM, 5 Unanswerable, 5 Adversarial)
+using `gemini-2.5-flash` against `data/retail_readonly.duckdb` (150 total runs, $0 Free Tier):
+
+| System | SQL Exec Success | Exact Result Match | Refusal Accuracy | Avg Retries | Median Latency | Est. List Cost / 100 Qs |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline A (Raw DDL, 0-Retry) | 95.0% | 95.0% | 40.0% | 0.00 | 2.59s | $0.078 |
+| Baseline B (Semantic Layer, 0-Retry) | 97.5% | 97.5% | 100.0% | 0.00 | 6.85s | $0.146 |
+| Full Agent (Semantic + Guardrails + 2-Retry) | 100.0% | 97.5% | 100.0% | 0.00 | 6.27s | $0.148 |
+
+Key observations logged without cherry-picking or re-running to hide misses:
+
+- **Scope Router + Semantic Layer mattered most:** Refusal accuracy jumped from 40.0% (Baseline A
+  ran SQL on all 5 out-of-scope prompts plus `Q50`) to 100.0% across English, Bangla, Banglish, and
+  adversarial inputs. Hard-question exact match rose from 80.0% to 90.0% (fixing Banglish `Q34`).
+- **Honest failure case (`Q36`):** Full Agent achieved 100.0% SQL execution success but 97.5% exact
+  match. On `Q36` (UK vs Non-UK 90-day cohort return rate), the model tried to satisfy the "prefer
+  KPI views" rule by joining monthly-grain `v_cohort_90d_retention` to buyer-grain `dim_customers`
+  with a degenerate `ON r.cohort_month = r.cohort_month` predicate, causing a Cartesian fan-out
+  (22.79M "buyers" and identical 40.72% rates instead of true 40.57% UK vs 41.97% Non-UK).
+- **Negative finding on retries:** Because `Q36` was valid SQL, DuckDB returned no error and the
+  2-retry loop never triggered (`Avg Retries = 0.00`). Execution-error retries protect against
+  syntax/column mistakes, not silent grain-mismatch fan-outs.
+- **Cost & latency trade-off:** Adding the scope router and semantic context increased median latency
+  by ~3.7s (2.59s -> 6.27s) and estimated list cost from $0.078 to $0.148 per 100 queries.
+
+
