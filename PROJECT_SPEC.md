@@ -157,11 +157,11 @@ ai-business-analyst-agent/
 - [x] **4.4** *(Agent)* Commit Phase 4, merge cleanly into `main`, and push.
 
 ### Phase 5: Streamlit UI, Docker Stack, n8n Automation & Metabase
-- [ ] **5.1** *(Agent)* Build `app/Home.py` (Streamlit multi-page app: interactive EN/BN chat, SQL expander, data table preview, Plotly chart, caveats notice, and Evaluation Benchmark tab).
-- [ ] **5.2** *(Agent)* Create `docker-compose.yml` orchestrating `postgres`, `fastapi`, `streamlit`, `n8n`, and `metabase`.
-- [ ] **5.3** *(Agent + Manual User)* Build and test the `n8n` weekly KPI digest workflow (Cron → `/digest/weekly` → Google Sheets tracker → Email/Telegram brief) and export `n8n/weekly_digest.json`. *(Agent provides step-by-step Bengali instructions for OAuth/bot setup.)*
-- [ ] **5.4** *(Agent + Manual User)* Connect `Metabase` to warehouse KPI views, build a clean 2-page BI dashboard, and save screenshots to `images/`.
-- [ ] **5.5** *(Agent)* Commit Phase 5, merge cleanly into `main`, and push.
+- [x] **5.1** *(Agent)* Build `app/Home.py` (Streamlit multi-page app: interactive EN/BN chat, SQL expander, data table preview, Plotly chart, caveats notice, and Evaluation Benchmark tab).
+- [x] **5.2** *(Agent)* Create `docker-compose.yml` orchestrating `postgres`, `fastapi`, `streamlit`, `n8n`, and `metabase`.
+- [x] **5.3** *(Agent + Manual User)* Build and test the `n8n` weekly KPI digest workflow (Cron → `/digest/weekly` → Google Sheets tracker → Email/Telegram brief) and export `n8n/weekly_digest.json`. *(Agent provides step-by-step Bengali instructions for OAuth/bot setup.)*
+- [x] **5.4** *(Agent + Manual User)* Connect `Metabase` to warehouse KPI views, build a clean 2-page BI dashboard, and save screenshots to `images/`.
+- [x] **5.5** *(Agent)* Commit Phase 5, merge cleanly into `main`, and push.
 
 ### Phase 6: CI/CD, Documentation, Free Deployment & Portfolio Integration
 - [ ] **6.1** *(Agent)* Add `.github/workflows/checks.yml` running `ruff` and `pytest` on every push and PR.
