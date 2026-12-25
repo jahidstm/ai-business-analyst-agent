@@ -1,0 +1,147 @@
+{
+  "name": "Weekly Retail KPI Executive Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-weekly",
+      "name": "Every Monday 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://fastapi:8000/digest/weekly",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "http-fetch-digest",
+      "name": "Fetch Weekly KPI Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Weekly_KPI_Log",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "generated_at": "={{ $json.generated_at }}",
+            "latest_complete_month": "={{ $json.latest_complete_month }}",
+            "latest_month_revenue_gbp": "={{ $json.latest_month_revenue_gbp }}",
+            "mom_revenue_change_pct": "={{ $json.mom_revenue_change_pct }}",
+            "latest_month_orders": "={{ $json.latest_month_orders }}",
+            "cohort_90d_return_rate_pct": "={{ $json.cohort_90d_return_rate_pct }}",
+            "champions_revenue_share_pct": "={{ $json.champions_revenue_share_pct }}",
+            "at_risk_buyers": "={{ $json.at_risk_buyers }}",
+            "same_day_reversal_share_pct": "={{ $json.same_day_reversal_share_pct }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "gsheets-append-kpi",
+      "name": "Append KPI Row to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        740,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.markdown_summary }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "telegram-send-digest",
+      "name": "Send Executive Digest (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        740,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Weekly Retail KPI Digest\n1. Runs every Monday at 09:00 Asia/Dhaka.\n2. Calls FastAPI `GET http://fastapi:8000/digest/weekly`.\n3. Logs verified warehouse KPIs into Google Sheets.\n4. Sends the formatted Markdown executive brief via Telegram (or swap for Gmail/SMTP).",
+        "height": 220,
+        "width": 360
+      },
+      "id": "workflow-note",
+      "name": "Pipeline Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 09:00": {
+      "main": [
+        [
+          {
+            "node": "Fetch Weekly KPI Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Weekly KPI Digest": {
+      "main": [
+        [
+          {
+            "node": "Append KPI Row to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Executive Digest (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka"
+  },
+  "tags": []
+}
