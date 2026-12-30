@@ -164,8 +164,8 @@ ai-business-analyst-agent/
 - [x] **5.5** *(Agent)* Commit Phase 5, merge cleanly into `main`, and push.
 
 ### Phase 6: CI/CD, Documentation, Free Deployment & Portfolio Integration
-- [ ] **6.1** *(Agent)* Add `.github/workflows/checks.yml` running `ruff` and `pytest` on every push and PR.
-- [ ] **6.2** *(Agent)* Write an authentic, concise `README.md` (business question, Mermaid architecture, 3-way eval benchmark table, screenshots, run instructions, $0 cost breakdown, honest limitations) and finalize `decision_log.md`.
+- [x] **6.1** *(Agent)* Add `.github/workflows/checks.yml` running `ruff` and `pytest` on every push and PR.
+- [x] **6.2** *(Agent)* Write an authentic, concise `README.md` (business question, Mermaid architecture, 3-way eval benchmark table, screenshots, run instructions, $0 cost breakdown, honest limitations) and finalize `decision_log.md`.
 - [ ] **6.3** *(Manual — User, guided by Agent)* Deploy the free read-only DuckDB demo on **Streamlit Community Cloud** and verify the public live URL.
 - [ ] **6.4** *(Agent)* Run final `ruff` + `pytest` pass, commit Phase 6, merge cleanly into `main`, and push.
 - [ ] **6.5** *(Optional — in `portfolio` workspace)* Add `ai-business-analyst-agent` project card, Case Study, screenshot, and CV bullet to `jahidstm.vercel.app`.

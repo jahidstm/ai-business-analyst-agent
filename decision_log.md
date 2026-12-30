@@ -97,4 +97,18 @@ Key observations logged without cherry-picking or re-running to hide misses:
 - **Cost & latency trade-off:** Adding the scope router and semantic context increased median latency
   by ~3.7s (2.59s -> 6.27s) and estimated list cost from $0.078 to $0.148 per 100 queries.
 
+---
+
+## Engineering & Infrastructure Decisions (Phases 2, 3, 5 & 6)
+
+| Area | Decision | Why | Alternative rejected |
+|---|---|---|---|
+| SQL guardrails (`agent/guardrails.py`) | Catch `sqlglot.errors.SqlglotError` (covering both `ParseError` and `TokenError`) and block `exp.Into`, system schemas, and DuckDB/PG file-reader functions | Unclosed-quote injections raise `TokenError` rather than `ParseError`; DuckDB `read_csv_auto()` and `SELECT ... INTO` bypass naive keyword blacklists | Regex-only `SELECT` checks |
+| LLM response parsing (`agent/graph.py`) | Normalize `AIMessage.content` via `_extract_text()` across plain strings and list-of-blocks (`[{'type': 'text', ...}]`) | `langchain-google-genai 4.x` returns structured content blocks with thought signatures on Gemini 2.5 Flash; raw `str()` leaked Python dicts into answers | Assuming `response.content` is always `str` |
+| Weekly digest (`api/main.py`) | Compute `/digest/weekly` deterministically from canonical KPI views instead of calling the LLM | Scheduled Monday reports sent via `n8n` to Google Sheets and Telegram should never fail on rate limits or vary in JSON schema | Generating weekly reports through the LLM agent |
+| Dual-mode UI (`app/Home.py`) | Call FastAPI when `API_BASE_URL/health` is reachable; fall back directly to `AnalystAgent` + DuckDB otherwise | Lets local Docker run the full 5-service stack while free Streamlit Community Cloud runs cleanly with zero external API hosting | Hard-requiring a separate deployed FastAPI server |
+| Docker Postgres port (`docker-compose.yml`) | Map container port `5432` to host port `${POSTGRES_HOST_PORT:-5433}` while keeping internal `postgres:5432` | Avoided silent password collisions with an existing native Windows PostgreSQL service on `localhost:5432` | Stopping or modifying the host PostgreSQL install |
+| CI tests (`.github/workflows/checks.yml`) | Guard live-DuckDB tests with `@pytest.mark.skipif(not HAS_DUCKDB, ...)` and stub LLM calls in `tests/test_api.py` | Keeps GitHub Actions fast (<30s) and deterministic without downloading the 45 MB UCI workbook or spending API quota on every push | Downloading UCI data inside CI runners |
+
+
 
